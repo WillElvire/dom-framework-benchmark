@@ -1,0 +1,173 @@
+<div class="bench-root">
+  <header class="bench-header">
+    <div class="bench-title">Angular DOM benchmark</div>
+    <div class="bench-subtitle">
+      Add, update, delete tasks + timing (and heap in Chromium).
+    </div>
+  </header>
+
+  <section class="bench-card">
+    <h2>1) Manual DOM operations</h2>
+
+    <div class="bench-form">
+      <input
+        class="bench-input"
+        placeholder="Task name"
+        [(ngModel)]="newName"
+      />
+      <select class="bench-select" [(ngModel)]="newPriority">
+        @for (p of priorities; track p) {
+          <option [ngValue]="p">{{ p }}</option>
+        }
+      </select>
+      <button class="bench-btn" (click)="addTask()">Add</button>
+    </div>
+
+    <div class="bench-table-wrap">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th style="width: 52%">Task</th>
+            <th style="width: 20%">Priority</th>
+            <th style="width: 28%">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (tasks().length === 0) {
+            <tr>
+              <td colspan="3" class="bench-empty">No tasks yet.</td>
+            </tr>
+          } @else {
+            @for (t of tasks(); track t.id) {
+              <tr>
+                <td>
+                  @if (editingId() === t.id) {
+                    <input
+                      class="bench-input"
+                      [(ngModel)]="editingName"
+                    />
+                  } @else {
+                    <span class="bench-task-name">{{ t.name }}</span>
+                  }
+                </td>
+                <td>
+                  @if (editingId() === t.id) {
+                    <select
+                      class="bench-select"
+                      [(ngModel)]="editingPriority"
+                    >
+                      @for (p of priorities; track p) {
+                        <option [ngValue]="p">{{ p }}</option>
+                      }
+                    </select>
+                  } @else {
+                    <span class="bench-badge pri-{{ t.priority.toLowerCase() }}">
+                      {{ t.priority }}
+                    </span>
+                  }
+                </td>
+                <td>
+                  @if (editingId() === t.id) {
+                    <div class="bench-actions">
+                      <button
+                        class="bench-btn bench-btn-primary"
+                        (click)="saveEdit()"
+                      >
+                        Save
+                      </button>
+                      <button class="bench-btn" (click)="cancelEdit()">
+                        Cancel
+                      </button>
+                    </div>
+                  } @else {
+                    <div class="bench-actions">
+                      <button
+                        class="bench-btn"
+                        (click)="startEdit(t)"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        class="bench-btn bench-btn-danger"
+                        (click)="removeTask(t.id)"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bench-card">
+    <h2>2) Benchmark: Add / Update / Remove</h2>
+
+    <div class="bench-benchmark-controls">
+      <label class="bench-label">
+        Tasks per stage:&nbsp;
+        <input
+          class="bench-input bench-input-small"
+          type="number"
+          min="1"
+          step="1"
+          [(ngModel)]="benchCount"
+        />
+      </label>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button
+          class="bench-btn bench-btn-primary"
+          (click)="runBenchmark()"
+          [disabled]="benchStatus() !== 'Ready'"
+        >
+          Run benchmark
+        </button>
+        <button class="bench-btn" (click)="clearStageResults()">
+          Clear results
+        </button>
+      </div>
+    </div>
+
+    <div class="bench-status">
+      {{ benchStatus() }}
+      <span class="bench-heap-note">&nbsp;Heap sample: {{ formatMB(heapSnapshotMB) }}</span>
+    </div>
+
+    <div class="bench-results-wrap">
+      <table class="bench-results">
+        <thead>
+          <tr>
+            <th>Operation</th>
+            <th>Tasks</th>
+            <th>Time (ms)</th>
+            <th>Heap before</th>
+            <th>Heap after</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (benchRows().length === 0) {
+            <tr>
+              <td colspan="5" class="bench-empty">No results yet.</td>
+            </tr>
+          } @else {
+            @for (r of benchRows(); track $index) {
+              <tr>
+                <td class="bench-op">{{ r.op }}</td>
+                <td>{{ r.tasks }}</td>
+                <td class="bench-ms">{{ r.ms.toFixed(2) }}</td>
+                <td>{{ formatMB(r.heapBeforeMB) }}</td>
+                <td>{{ formatMB(r.heapAfterMB) }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
